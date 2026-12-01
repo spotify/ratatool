@@ -18,6 +18,10 @@
 package com.spotify.ratatool.io
 
 import java.io.{ByteArrayInputStream, ByteArrayOutputStream, File}
+import java.nio.charset.StandardCharsets.UTF_8
+import java.nio.file.Files
+
+import com.google.api.services.bigquery.model.TableRow
 
 import com.spotify.ratatool.Schemas
 import com.spotify.ratatool.scalacheck._
@@ -69,6 +73,29 @@ class TableRowJsonIOTest extends AnyFlatSpec with Matchers {
     TableRowJsonIO.writeToFile(data, file)
     val result = TableRowJsonIO.readFromFile(file).toList.map(_.toString)
     result should equal(data.map(_.toString))
+  }
+
+  private val city = "Montr\u00e9al"
+  private val cityRow = new TableRow().set("city", city)
+  private val cityJson = s"""{"city":"$city"}"""
+
+  it should "write and read UTF-8 with a stream" in {
+    val out = new ByteArrayOutputStream()
+    TableRowJsonIO.writeToOutputStream(List(cityRow), out)
+    new String(out.toByteArray, UTF_8).stripLineEnd should equal(cityJson)
+
+    val in = new ByteArrayInputStream(cityJson.getBytes(UTF_8))
+    TableRowJsonIO.readFromInputStream(in).toList should equal(List(cityRow))
+  }
+
+  it should "write and read UTF-8 with a file" in {
+    val file = File.createTempFile("ratatool-", ".json")
+    file.deleteOnExit()
+    TableRowJsonIO.writeToFile(List(cityRow), file)
+    new String(Files.readAllBytes(file.toPath), UTF_8).stripLineEnd should equal(cityJson)
+
+    Files.write(file.toPath, cityJson.getBytes(UTF_8))
+    TableRowJsonIO.readFromFile(file).toList should equal(List(cityRow))
   }
 
 }
