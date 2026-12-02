@@ -22,11 +22,11 @@ import xerial.sbt.Sonatype.autoImport._
 
 val algebirdVersion = "0.13.10"
 
-// Keep in sync with Scio: https://github.com/spotify/scio/blob/v0.15.10/build.sbt
+// Keep in sync with Scio: https://github.com/spotify/scio/blob/v0.16.2/build.sbt
 val scioVersion = "0.16.2"
 
 val avroVersion = avroCompilerVersion // keep in sync with scio
-val beamVersion = "2.76.0" // keep in sync with scio
+val beamVersion = "2.77.0" // keep in sync with scio
 val beamVendorVersion = "0.1" // keep in sync with scio
 val bigqueryVersion = "v2-rev20260612-2.0.0" // keep in sync with scio
 val guavaVersion = "33.1.0-jre" // keep in sync with scio + beam

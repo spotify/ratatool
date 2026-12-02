@@ -148,8 +148,10 @@ trait AvroGeneratorOps {
     schema.getType match {
       case Schema.Type.RECORD =>
         val recordData = data match {
-          case specificData: SpecificData => dataForClass(specificData.getClass(schema))
-          case _                          => data
+          case specificData: SpecificData =>
+            AvroClassTrust.install()
+            dataForClass(specificData.getClass(schema))
+          case _ => data
         }
 
         val record = for {
