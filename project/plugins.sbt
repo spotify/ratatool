@@ -1,5 +1,5 @@
 addDependencyTreePlugin
-addSbtPlugin("com.github.sbt" % "sbt-avro" % "3.5.1")
+addSbtPlugin("com.github.sbt" % "sbt-avro" % "4.1.0")
 addSbtPlugin("org.xerial.sbt" % "sbt-pack" % "0.23")
 addSbtPlugin("com.thesamet" % "sbt-protoc" % "1.0.8")
 addSbtPlugin("com.github.sbt" % "sbt-release" % "1.4.0")
