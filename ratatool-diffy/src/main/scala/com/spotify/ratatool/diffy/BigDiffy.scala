@@ -37,6 +37,7 @@ import magnolify.bigquery._
 import org.apache.avro.{Schema, SchemaCompatibility, SchemaValidatorBuilder}
 import org.apache.avro.generic.GenericRecord
 import org.apache.avro.specific.SpecificRecordBase
+import org.apache.beam.sdk.extensions.gcp.options.GcpOptions
 import org.apache.beam.sdk.io.TextIO
 import org.apache.beam.sdk.options.PipelineOptions
 import org.apache.beam.vendor.guava.v32_1_2_jre.com.google.common.io.BaseEncoding
@@ -602,7 +603,7 @@ object BigDiffy extends Command with Serializable {
         |Since this runs a Scio/Beam pipeline, Dataflow options will have to be provided. At a
         |minimum, the following should be specified:
         |
-        |   --project=<gcp-project-id>                GCP Project used to run your job
+        |   --project=<gcp-project-id>                GCP project used to run your job and resolve unqualified BigQuery inputs
         |   --runner=DataflowRunner                   Executes the job on Google Cloud Dataflow
         |   --tempLocation=<gcs-path>                 Location for temporary files. GCS bucket must be created prior to running job.
         |
@@ -690,6 +691,14 @@ object BigDiffy extends Command with Serializable {
 
   /** for easier running via sbt */
   def main(cmdlineArgs: Array[String]): Unit = run(cmdlineArgs)
+
+  private[diffy] def schemaClient(
+    options: PipelineOptions,
+    defaultClient: => BigQuery = BigQuery.defaultInstance()
+  ): BigQuery =
+    Option(options.as(classOf[GcpOptions]).getProject)
+      .filter(_.nonEmpty)
+      .fold(defaultClient)(project => BigQuery(project))
 
   /** Scio pipeline for BigDiffy. */
   def run(cmdlineArgs: Array[String]): Unit = {
@@ -790,7 +799,7 @@ object BigDiffy extends Command with Serializable {
         BigDiffy.diffParquet(sc, lhs, rhs, avroKeyFn(keys), diffy)
       case "bigquery" =>
         // TODO: handle schema evolution
-        val bq = BigQuery.defaultInstance()
+        val bq = schemaClient(sc.options)
         val lSchema = bq.tables.schema(lhs)
         val rSchema = bq.tables.schema(rhs)
         val schema = mergeTableSchema(lSchema, rSchema)
